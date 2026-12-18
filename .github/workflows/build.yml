@@ -1,0 +1,35 @@
+name: Build Evil Sheru jar
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Unzip project
+        run: unzip -o EvilSheruMod_GitLab_CloudBuild.zip -d proj
+
+      - name: Build
+        run: |
+          D=$(dirname "$(find proj -name build.gradle | head -1)")
+          cd "$D"
+          gradle build --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EvilSheru-jar
+          path: proj/**/build/libs/*.jar
+          if-no-files-found: error
